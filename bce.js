@@ -1140,8 +1140,8 @@ class Bce {
     );
 
     safe = safe.replace(
-      /(&lt;\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z_:][a-zA-Z0-9_.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'&gt;]+))?)*)\s*(\/?&gt;)/g,
-      (_m, open, name, attrs, close) => {
+      /(&lt;\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[a-zA-Z_:][a-zA-Z0-9_.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'&gt;]+))?)*)(\s*)(\/?&gt;)/g,
+      (_m, open, name, attrs, ws, close) => {
         const ha = attrs.replace(
           /([a-zA-Z_:][a-zA-Z0-9_.:-]*)(\s*=\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^\s"'&gt;]+)/g,
           /** @type {(_: string, an: string, eq: string, av: string) => string} */
@@ -1154,6 +1154,10 @@ class Bce {
           `<span class="bce-bracket">${open}</span>` +
           `<span class="bce-tag">${name}</span>` +
           ha +
+          // Пробелы между именем/атрибутами и `>` сохраняем как есть:
+          // их потеря ломала модель (она перечитывается из DOM textContent),
+          // из-за чего пробел внутри тега «пропадал» при рендере.
+          ws +
           `<span class="bce-bracket">${close}</span>`
         );
       },

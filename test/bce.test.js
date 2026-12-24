@@ -488,6 +488,40 @@ test("removeEmmet: сокращение больше не разворачива
   assert.deepEqual(vals(ed), ["div"]);
 });
 
+/* ======================== highlight: подсветка тегов ======================== */
+
+// Убирает служебные <span> подсветки и раскрывает HTML-сущности,
+// возвращая «видимый» текст строки (как его читает DOM textContent).
+function plainHighlight(html) {
+  const amp = String.fromCharCode(38); // "&"
+  return html
+    .replace(/<span[^>]*>/g, "")
+    .replace(/<\/span>/g, "")
+    .replace(new RegExp(amp + "lt;", "g"), "<")
+    .replace(new RegExp(amp + "gt;", "g"), ">")
+    .replace(new RegExp(amp + "amp;", "g"), amp);
+}
+
+test("highlight: сохраняет пробел между именем тега и `>`", () => {
+  const ed = makeEditor([""]);
+  const html = ed.highlight("<code ></code>");
+  // Регрессия: раньше пробел перед `>` съедался и строка перечитывалась
+  // из DOM без него - пробел «пропадал» (симптом <code>|</code>).
+  assert.equal(plainHighlight(html), "<code ></code>");
+});
+
+test("highlight: сохраняет пробел между атрибутом и `>`", () => {
+  const ed = makeEditor([""]);
+  const html = ed.highlight('<a href="#" ></a>');
+  assert.equal(plainHighlight(html), '<a href="#" ></a>');
+});
+
+test("highlight: тег без лишних пробелов не меняется", () => {
+  const ed = makeEditor([""]);
+  const html = ed.highlight('<a href="#"></a>');
+  assert.equal(plainHighlight(html), '<a href="#"></a>');
+});
+
 /* ==================== патчи: round-trip операций ==================== */
 
 test("round-trip: replace - forward затем inverse восстанавливает строки и id", () => {
