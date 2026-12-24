@@ -1154,9 +1154,6 @@ class Bce {
           `<span class="bce-bracket">${open}</span>` +
           `<span class="bce-tag">${name}</span>` +
           ha +
-          // Пробелы между именем/атрибутами и `>` сохраняем как есть:
-          // их потеря ломала модель (она перечитывается из DOM textContent),
-          // из-за чего пробел внутри тега «пропадал» при рендере.
           ws +
           `<span class="bce-bracket">${close}</span>`
         );
